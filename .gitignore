@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environments
+.venv/
+.env/
+*.conda
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Data and outputs
+checkpoints/
+logs/
+outputs/
