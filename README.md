@@ -1,24 +1,32 @@
 # Attention Is All You Need (learning implementation)
 
-This repository contains a learning-first implementation of the core encoder stack from the paper "Attention Is All You Need".
+This repository contains an implementation of the complete Transformer architecture from the paper "Attention Is All You Need".
 
 ## What is included
 
-- Multi-head attention
-- Transformer block (attention + feed-forward + residual + layer norm)
-- Sinusoidal positional encodings
-- Encoder stack
+- Multi-head attention (self-attention and cross-attention)
+- Positional encodings (sinusoidal)
+- Transformer block & Decoder block (attention + feed-forward + residual + layer norm)
+- Full Encoder and Decoder stacks
+- Complete Transformer model
+- Consolidated test suite
 
 ## Setup (conda)
 
 ```
 conda env create -f environment.yml
-conda activate aisn
+conda activate dl4nlp
 ```
 
-## Usage
+## Usage and Testing
 
-At this stage the code is modular and split into files under src/aisn. The top-level main.py re-exports the classes for convenience.
+The core Transformer components are available as a modular package under `src/aisn`. 
+
+You can run the full suite of shape and logic tests for all components using pytest or by running the test file directly:
+
+```bash
+python tests/test_all.py
+```
 
 ## Reference
 

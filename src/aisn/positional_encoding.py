@@ -15,9 +15,3 @@ def get_sinusoid_table(max_len, emb_dim):
                 sinusoid_table[pos, i] = math.cos(get_angle(pos, i, emb_dim))
     return sinusoid_table
 
-
-if __name__ == "__main__":                      #quick test to check the dimensions and that there are no NaN or inf values in the output
-    table1 = get_sinusoid_table(10, 6)
-    table2 = get_sinusoid_table(10, 6)
-    assert table1.shape == (10, 6)
-    assert torch.allclose(table1, table2)

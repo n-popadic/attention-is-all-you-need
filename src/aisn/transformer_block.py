@@ -3,12 +3,7 @@ import sys
 
 import torch.nn as nn
 
-try:
-    from .attention import MultiHeadAttention
-except ImportError:                                         #allow running this file directly
-    sys.path.append(str(Path(__file__).resolve().parents[1]))
-    from aisn.attention import MultiHeadAttention
-
+from .attention import MultiHeadAttention
 
 class TransformerBlock(nn.Module):
     def __init__(self, emb_dim, num_heads, dropout, forward_dim):
@@ -36,22 +31,3 @@ class TransformerBlock(nn.Module):
         ffn_out = self.ffn(out1)                                    #this applies the linear, relu and linear transformations of the feed forward network
         out2 = self.norm2(self.dropout2(ffn_out + out1))            #adding the input to the output of the feed forward network and then applying dropout and normalization
         return out2
-
-
-if __name__ == "__main__":                      #quick test to check the dimensions and that there are no NaN or inf values in the output
-    import torch
-
-    torch.manual_seed(0)
-    batch_size = 2
-    seq_len = 4
-    emb_dim = 8
-    num_heads = 2
-    forward_dim = 16
-    dropout = 0.1
-
-    block = TransformerBlock(emb_dim, num_heads, dropout, forward_dim)
-    x = torch.randn(batch_size, seq_len, emb_dim)
-    mask = torch.ones(batch_size, seq_len, seq_len)
-    out = block(x, x, x, mask)
-    assert out.shape == (batch_size, seq_len, emb_dim)
-    assert torch.isfinite(out).all()

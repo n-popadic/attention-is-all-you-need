@@ -18,15 +18,16 @@ class MultiHeadAttention(nn.Module):                #class for multi-head attent
 
     def forward(self, query, key, value, mask=None):        #have to call it like this so nn.Model can use its __call__ method to call forward method
         batch_size = query.size(0)
-        seq_len = query.size(1)
+        query_seq_len = query.size(1)
+        key_value_seq_len = key.size(1)
 
         Q = self.query_linear(query)        #PyTorch knows first 2 dimensions are batch and seq_len so it only applies the lin transofrmation to emb_dim
         K = self.key_linear(key)
         V = self.value_linear(value)
 
-        Q = Q.view(batch_size, seq_len, self.num_heads, self.head_dim)      #view keeps the same memory but changes the shape
-        K = K.view(batch_size, seq_len, self.num_heads, self.head_dim)      #we have to reshape to fit the multi-head attention mechanism
-        V = V.view(batch_size, seq_len, self.num_heads, self.head_dim)      #we just split the embding dimension into num_heads and head_dim
+        Q = Q.view(batch_size, query_seq_len, self.num_heads, self.head_dim)      #view keeps the same memory but changes the shape
+        K = K.view(batch_size, key_value_seq_len, self.num_heads, self.head_dim)      #we have to reshape to fit the multi-head attention mechanism
+        V = V.view(batch_size, key_value_seq_len, self.num_heads, self.head_dim)      #we just split the embding dimension into num_heads and head_dim
 
         Q = Q.transpose(1, 2)      #transpose to get the shape (batch_size, num_heads, seq_len, head_dim)
         K = K.transpose(1, 2)      #indexing start at 0
@@ -41,24 +42,7 @@ class MultiHeadAttention(nn.Module):                #class for multi-head attent
 
         out = attention_weights @ V                         #now the dimensions are again (batch_size, num_heads, seq_len, head_dim)
         out = out.transpose(1, 2).contiguous()              #transpose back to (batch_size, seq_len, num_heads, head_dim) and then contiguous to make it a contiguous tensor in memory
-        out = out.view(batch_size, seq_len, self.emb_dim)   #reshape back to (batch_size, seq_len, emb_dim)
+        out = out.view(batch_size, query_seq_len, self.emb_dim)   #reshape back to (batch_size, seq_len, emb_dim)
         out = self.out_linear(out)                          #final linear transformation to get the output of the multi-head attention
 
         return out
-
-
-if __name__ == "__main__":              #quick test to check the dimensions and that there are no NaN or inf values in the output
-    batch_size = 2
-    seq_len = 4
-    emb_dim = 8
-    num_heads = 2
-
-    layer = MultiHeadAttention(emb_dim, num_heads)
-    q = torch.randn(batch_size, seq_len, emb_dim)
-    k = torch.randn(batch_size, seq_len, emb_dim)
-    v = torch.randn(batch_size, seq_len, emb_dim)
-    mask = torch.ones(batch_size, seq_len, seq_len)
-
-    out = layer(q, k, v, mask=mask)
-    assert out.shape == (batch_size, seq_len, emb_dim)
-    assert torch.isfinite(out).all()

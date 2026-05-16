@@ -4,14 +4,8 @@ import sys
 import torch
 import torch.nn as nn
 
-try:
-    from .positional_encoding import get_sinusoid_table
-    from .transformer_block import TransformerBlock
-except ImportError:  # Allow running this file directly.
-    sys.path.append(str(Path(__file__).resolve().parents[1]))
-    from aisn.positional_encoding import get_sinusoid_table
-    from aisn.transformer_block import TransformerBlock
-
+from .positional_encoding import get_sinusoid_table
+from .transformer_block import TransformerBlock
 
 class Encoder(nn.Module):
     def __init__(
@@ -54,31 +48,3 @@ class Encoder(nn.Module):
             out = layer(query=out, key=out, value=out, mask=mask)
 
         return out
-
-
-if __name__ == "__main__":          #quick test to check the dimensions and that there are no NaN or inf values in the output
-    torch.manual_seed(0)
-    batch_size = 2
-    seq_len = 5
-    vocab_size = 50
-    emb_dim = 16
-    num_layers = 2
-    num_heads = 4
-    forward_dim = 64
-    dropout = 0.1
-    max_len = 16
-
-    model = Encoder(
-        vocab_size,
-        emb_dim,
-        num_layers,
-        num_heads,
-        forward_dim,
-        dropout,
-        max_len,
-    )
-    tokens = torch.randint(0, vocab_size, (batch_size, seq_len))
-    mask = torch.ones(batch_size, seq_len, seq_len)
-    out = model(tokens, mask)
-    assert out.shape == (batch_size, seq_len, emb_dim)
-    assert torch.isfinite(out).all()
